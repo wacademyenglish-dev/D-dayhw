@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFLIX: Area 51 Assessment</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #050505;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            background-image: 
+                linear-gradient(rgba(34, 197, 94, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(34, 197, 94, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        #mobile-container {
+            width: 100%;
+            max-width: 450px;
+            height: 100dvh;
+            max-height: 900px;
+            background-color: #0a0a0a;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 50px rgba(34, 197, 94, 0.1);
+            border-top: 4px solid #22c55e;
+        }
+
+        @media (min-width: 480px) {
+            #mobile-container {
+                height: 90vh;
+                border-radius: 0.5rem;
+                border: 2px solid #166534;
+            }
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column;
+            background-color: #0a0a0a;
+            transform: translateX(100%);
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 10;
+        }
+        .screen.active { transform: translateX(0); z-index: 20; }
+        .screen.previous { transform: translateX(-100%); z-index: 10; }
+
+        /* Option Buttons */
+        .option-btn {
+            background-color: #111111;
+            border: 1px solid #166534;
+            color: #e2e8f0;
+            font-family: 'Share Tech Mono', monospace;
+            transition: all 0.2s ease;
+            position: relative;
+            text-align: left;
+            padding: 1.25rem;
+            border-radius: 2px;
+            width: 100%;
+            font-size: 1rem;
+        }
+        .option-btn:hover {
+            border-color: #22c55e;
+            background-color: rgba(34, 197, 94, 0.05);
+        }
+        .option-btn.selected {
+            border-color: #22c55e;
+            background-color: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            box-shadow: inset 0 0 15px rgba(34, 197, 94, 0.3);
+        }
+        .option-btn.correct { border-color: #22c55e; color: #22c55e; background-color: rgba(34,197,94,0.1); }
+        .option-btn.wrong { border-color: #ef4444; color: #ef4444; background-color: rgba(239, 68, 68, 0.1); }
+
+        .tech-btn {
+            background: transparent;
+            color: #22c55e;
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.2s;
+            width: 100%;
+            padding: 1.25rem;
+            border-radius: 2px;
+            border: 1px solid #22c55e;
+            box-shadow: inset 0 0 10px rgba(34, 197, 94, 0.2);
+        }
+        .tech-btn:hover:not(:disabled) {
+            background: #22c55e;
+            color: #000;
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+        }
+        .tech-btn:disabled {
+            border-color: #334155;
+            color: #475569;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="mobile-container">
+        <!-- STATUS BAR -->
+        <div class="h-8 bg-black text-[#22c55e] flex justify-between items-center px-4 text-[10px] font-bold z-50 shrink-0 font-['Share_Tech_Mono'] border-b border-[#166534]">
+            <span>FBI SECURE NET</span>
+            <div class="flex gap-2 items-center"><span>DECRYPTING</span><span class="animate-pulse">_</span></div>
+        </div>
+
+        <!-- SCREEN 1: LOGIN -->
+        <div id="screen-login" class="screen active flex items-center justify-center p-8 text-center">
+            <div class="z-10 w-full flex flex-col items-center bg-[#111] p-8 border border-[#166534] shadow-[0_0_30px_rgba(34,197,94,0.1)]">
+                <span class="text-6xl mb-4 opacity-80">📁</span>
+                <h2 class="font-['Share_Tech_Mono'] text-xs tracking-[0.2em] text-[#22c55e] mb-2 uppercase font-bold">Clearance Level B2</h2>
+                <h1 class="font-['Share_Tech_Mono'] text-3xl font-black tracking-widest mb-6 text-white uppercase leading-tight">Agent<br>Assessment</h1>
+                <p class="text-sm text-gray-400 mb-10 leading-relaxed font-medium bg-black p-4 border border-[#166534]">
+                    "Analyze the evidence. Prove you understand the Past Modals of Deduction to solve the anomalies."
+                </p>
+                <button onclick="startQuiz()" class="tech-btn">ACCESS FILES</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: QUIZ -->
+        <div id="screen-quiz" class="screen flex flex-col">
+            <header class="bg-black border-b border-[#166534] p-4 shrink-0 flex items-center justify-between z-20 shadow-md">
+                <div class="flex items-center gap-3">
+                    <span class="text-[#22c55e] text-lg">📡</span>
+                    <span class="font-['Share_Tech_Mono'] font-bold uppercase tracking-widest text-xs text-gray-400" id="q-category">Grammar</span>
+                </div>
+                <span class="font-['Share_Tech_Mono'] font-black text-xs text-black bg-[#22c55e] px-3 py-1" id="q-counter">1/15</span>
+            </header>
+
+            <div class="w-full h-1 bg-black shrink-0"><div id="progress-bar" class="h-full bg-[#22c55e] shadow-[0_0_10px_#22c55e] transition-all duration-300" style="width: 0%;"></div></div>
+
+            <div class="flex-1 overflow-y-auto no-scrollbar p-6 flex flex-col relative bg-[#0a0a0a]">
+                <div class="bg-[#111] p-6 border border-[#166534] mb-8 border-l-4 border-l-[#22c55e]">
+                    <h2 id="q-text" class="text-lg font-bold text-white leading-relaxed font-['Share_Tech_Mono']">Question goes here?</h2>
+                </div>
+                <div id="options-container" class="flex flex-col gap-4 mb-8"></div>
+                <div class="flex-1"></div>
+                <div id="feedback-area" class="hidden mb-6 p-4 text-sm font-bold border font-['Share_Tech_Mono'] tracking-widest uppercase"></div>
+            </div>
+
+            <div class="p-4 bg-black border-t border-[#166534] shrink-0">
+                <button id="btn-next" onclick="handleNext()" disabled class="tech-btn py-4">CONFIRM DATA</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: RESULTS -->
+        <div id="screen-results" class="screen flex flex-col relative overflow-hidden bg-[#0a0a0a]">
+            <header class="bg-black p-4 shrink-0 text-center border-b border-[#166534] z-10">
+                <span class="font-['Share_Tech_Mono'] font-bold uppercase tracking-widest text-xs text-gray-500">ANALYSIS COMPLETE</span>
+            </header>
+
+            <div class="flex-1 flex flex-col items-center justify-center p-8 text-center z-10 relative">
+                <div id="result-icon" class="text-7xl mb-6 relative z-10 drop-shadow-[0_0_20px_#22c55e]">👽</div>
+                <h1 id="result-title" class="text-3xl font-['Share_Tech_Mono'] font-black text-white uppercase tracking-widest mb-2 relative z-10">Title</h1>
+                <p id="result-subtitle" class="text-sm font-bold text-gray-400 mb-8 uppercase tracking-widest relative z-10 font-['Share_Tech_Mono']">
+                    Score: <span id="final-score" class="text-[#22c55e] text-lg font-black">15</span> / 15
+                </p>
+                <div class="w-full bg-[#111] p-6 border border-[#166534] shadow-[0_0_30px_rgba(34,197,94,0.1)] mb-10 relative z-10 border-t-2 border-t-[#22c55e]">
+                    <p id="result-msg" class="text-base text-gray-300 leading-relaxed font-medium">"Message goes here."</p>
+                </div>
+                <button onclick="restartApp()" class="w-full tech-btn text-sm py-4 relative z-10">REBOOT SYSTEM</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // CATEGORY 1: VOCABULARY
+            { category: "Classified Lexicon", question: "If a government hides a crashed UFO from the public, this action is called a...", options: ["Disclosure", "Sighting", "Cover-up"], correctIndex: 2, explanation: "A cover-up is an attempt to hide a mistake or secret." },
+            { category: "Classified Lexicon", question: "A trick or a fake video created to deceive people on the internet is a...", options: ["Phenomenon", "Hoax", "Evidence"], correctIndex: 1, explanation: "A hoax is a fake story or trick." },
+            { category: "Classified Lexicon", question: "The word 'Disclosure' means...", options: ["To make secret information public.", "To close a door permanently.", "To capture an alien."], correctIndex: 0, explanation: "Disclosure means revealing the truth." },
+            { category: "Classified Lexicon", question: "When someone reports seeing a UFO in the sky, we call it a...", options: ["Abduction", "Sighting", "Threat"], correctIndex: 1, explanation: "A sighting is when something unusual is seen." },
+            // CATEGORY 2: PAST MODALS (MUST HAVE BEEN)
+            { category: "Modals: Certainty (Positive)", question: "If you are 90% SURE that something happened in the past based on evidence, you use...", options: ["Might have been", "Can't have been", "Must have been"], correctIndex: 2, explanation: "We use 'Must have been' for strong positive logical deductions." },
+            { category: "Modals: Certainty (Positive)", question: "Complete: 'The ship vanished instantly. It ________ highly advanced technology.'", options: ["must have been", "might have been", "can't have been"], correctIndex: 0, explanation: "Because of the evidence (vanished instantly), we are almost certain." },
+            { category: "Modals: Certainty (Positive)", question: "Choose the correct deduction: The door was locked from the inside, but the room is empty.", options: ["The person must have escaped through the window.", "The person might escape through the window.", "The person can't have escaped through the window."], correctIndex: 0, explanation: "It is the only logical conclusion." },
+            // CATEGORY 3: PAST MODALS (CAN'T HAVE BEEN)
+            { category: "Modals: Certainty (Negative)", question: "If you are 90% SURE that something was IMPOSSIBLE in the past, you use...", options: ["Mustn't have been", "Can't have been", "Shouldn't have been"], correctIndex: 1, explanation: "We use 'Can't have been' to say something was logically impossible." },
+            { category: "Modals: Certainty (Negative)", question: "Complete: 'The figures in Paraná were 3 meters tall. They ________ human.'", options: ["can't have been", "might have been", "must have been"], correctIndex: 0, explanation: "Humans are not 3 meters tall. So it's impossible." },
+            { category: "Modals: Certainty (Negative)", question: "Complete: 'He ________ the alien. He was with me the whole time.'", options: ["might not have seen", "mustn't have seen", "can't have seen"], correctIndex: 2, explanation: "It is logically impossible because he was with you." },
+            // CATEGORY 4: PAST MODALS (MIGHT/COULD HAVE BEEN)
+            { category: "Modals: Possibility", question: "If you are only 50% sure (it's just a theory or possibility), you use...", options: ["Can't have been", "Might have been", "Must have been"], correctIndex: 1, explanation: "We use 'Might/May/Could have been' for possibilities." },
+            { category: "Modals: Possibility", question: "Complete: 'I heard a strange noise last night. I don't know... it ________ a drone.'", options: ["must have been", "might have been", "can't have been"], correctIndex: 1, explanation: "You are not sure, it's just a guess." },
+            { category: "Modals: Possibility", question: "Which sentence shows a THEORY (not certainty)?", options: ["The crash in Roswell could have been a weather balloon.", "The crash in Roswell must have been an alien ship.", "The crash in Roswell can't have been a balloon."], correctIndex: 0, explanation: "'Could have been' shows it is just one possible theory." },
+            // CATEGORY 5: CONTEXT
+            { category: "Context Analysis", question: "In the trailer for 'Disclosure Day', what causes global panic?", options: ["The sun disappears.", "The government admits aliens exist and ships appear in the sky.", "A virus spreads."], correctIndex: 1, explanation: "The disclosure of the truth causes society to panic." },
+            { category: "Context Analysis", question: "What is the 'Prime Directive' concept we discussed?", options: ["The idea that advanced aliens might observe us without interfering.", "The rule to always shoot UFOs.", "A government agency."], correctIndex: 0, explanation: "Like a zoo, they might just be watching us." }
+        ];
+
+        let currentQuestionIndex = 0; let score = 0; let hasAnswered = false; let selectedIdx = null;
+
+        function startQuiz() { currentQuestionIndex = 0; score = 0; switchScreen('screen-login', 'screen-quiz'); loadQuestion(); }
+
+        function switchScreen(oldId, newId) {
+            const oldScreen = document.getElementById(oldId);
+            const newScreen = document.getElementById(newId);
+            if(oldScreen) oldScreen.classList.replace('active', 'previous');
+            if(newScreen) { newScreen.classList.remove('previous'); newScreen.classList.add('active'); }
+        }
+
+        function loadQuestion() {
+            hasAnswered = false; selectedIdx = null; const q = questions[currentQuestionIndex];
+            document.getElementById('q-counter').innerText = `${currentQuestionIndex + 1}/15`;
+            document.getElementById('q-category').innerText = q.category;
+            document.getElementById('q-text').innerText = q.question;
+            document.getElementById('progress-bar').style.width = `${(currentQuestionIndex / 15) * 100}%`;
+            
+            const container = document.getElementById('options-container'); container.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button'); btn.className = 'option-btn'; btn.innerText = opt;
+                btn.onclick = () => selectOption(idx, btn); container.appendChild(btn);
+            });
+
+            const nextBtn = document.getElementById('btn-next');
+            if(nextBtn) { nextBtn.disabled = true; nextBtn.innerText = "CONFIRM DATA"; }
+            const fb = document.getElementById('feedback-area');
+            if(fb) fb.classList.add('hidden');
+        }
+
+        function selectOption(idx, btn) {
+            if(hasAnswered) return; selectedIdx = idx;
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected'); document.getElementById('btn-next').disabled = false;
+        }
+
+        function handleNext() {
+            if(!hasAnswered) checkAnswer();
+            else { currentQuestionIndex++; if(currentQuestionIndex < 15) loadQuestion(); else finishQuiz(); }
+        }
+
+        function checkAnswer() {
+            hasAnswered = true; const q = questions[currentQuestionIndex];
+            const btns = document.querySelectorAll('.option-btn'); const fb = document.getElementById('feedback-area');
+            if(selectedIdx === q.correctIndex) {
+                score++; btns[selectedIdx].classList.add('correct');
+                fb.className = "mb-6 p-4 text-sm font-bold border border-[#22c55e] text-[#22c55e] bg-[#22c55e]/10 rounded font-['Share_Tech_Mono'] tracking-widest uppercase";
+                fb.innerHTML = "> VALIDATED: " + q.explanation;
+            } else {
+                btns[selectedIdx].classList.add('wrong'); btns[q.correctIndex].classList.add('correct');
+                fb.className = "mb-6 p-4 text-sm font-bold border border-red-500 text-red-500 bg-red-500/10 rounded font-['Share_Tech_Mono'] tracking-widest uppercase";
+                fb.innerHTML = "> ERROR: " + q.explanation;
+            }
+            fb.classList.remove('hidden');
+            document.getElementById('btn-next').innerText = currentQuestionIndex === 14 ? "ANALYZE RESULTS" : "NEXT FILE";
+        }
+
+        function finishQuiz() {
+            switchScreen('screen-quiz', 'screen-results');
+            document.getElementById('final-score').innerText = score;
+            const titleEl = document.getElementById('result-title'); const iconEl = document.getElementById('result-icon'); const msgEl = document.getElementById('result-msg');
+            
+            if(score >= 13) {
+                titleEl.innerText = "Special Agent"; iconEl.innerText = "🛸";
+                msgEl.innerHTML = "Perfect analysis. Your understanding of Past Modals of Deduction is flawless. You are ready to handle the truth.";
+            } else if(score >= 8) {
+                titleEl.innerText = "Field Researcher"; iconEl.innerText = "📡"; titleEl.classList.add('text-yellow-500');
+                msgEl.innerHTML = "Good work. You know the basics, but review the difference between 'Can't have' and 'Must have' before your next mission.";
+            } else {
+                titleEl.innerText = "Memory Wiped"; iconEl.innerText = "🧠"; titleEl.classList.add('text-red-500');
+                msgEl.innerHTML = "You failed to connect the evidence. The Men in Black have wiped your memory. Try again.";
+            }
+        }
+        function restartApp() { switchScreen('screen-results', 'screen-login'); }
+    </script>
+</body>
+</html>
